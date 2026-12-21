@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Entre les lignes</title>
+<meta name="theme-color" content="#FBF0EE">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Entre les lignes">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--bg:#FBF0EE;--card:#FFF9F7;--line:#E8CFCC;--ink:#3A1420;--red:#A3213C;--rose:#B0284A;--pink:#F3D9DD;--mut:#6E4A50}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#app{max-width:520px;margin:0 auto;padding:24px 20px 56px}
+h1,h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;margin:0}h1{font-size:50px;line-height:1}h2{font-size:32px;margin-bottom:8px}
+.it{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic}a{color:var(--red)}
+.b{display:block;width:100%;min-height:48px;border:1px solid var(--red);border-radius:4px;background:var(--red);color:#FFF9F7;font:600 16px Inter,sans-serif;padding:10px;text-align:center;text-decoration:none;cursor:pointer;margin-top:10px}
+.b.o{background:transparent;color:var(--red)}.b.t{border:0;background:none;color:var(--red)}.b:disabled{opacity:.5}
+input,select,textarea{display:block;width:100%;min-height:48px;border:1px solid var(--red);border-radius:4px;background:var(--card);color:var(--ink);font:16px Inter,sans-serif;padding:10px;margin-top:4px}
+label{display:block;margin-top:14px;font-size:13px;font-weight:600;color:var(--mut)}
+label.ck{display:flex;gap:10px;align-items:center;font-size:15px;font-weight:400;color:var(--ink);margin-top:8px}label.ck input{width:24px;min-height:24px;margin:0}
+fieldset{border:1px solid var(--line);border-radius:4px;margin:12px 0;padding:4px 12px 12px}legend{font-weight:600;color:var(--rose)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:14px 16px;margin:14px 0}
+.lab{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--rose);font-weight:600}.hint{font-size:13px;color:var(--mut)}
+.turn{font-weight:600;color:var(--red);margin:18px 0 6px}.seal{width:14px;height:14px;border-radius:50%;background:var(--rose);margin:0 auto 20px}
+.m{max-width:88%;padding:10px 14px;border-radius:4px;margin:8px 0;background:var(--card);border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+.m.me{margin-left:auto;background:var(--pink);border-color:var(--pink)}.m b{display:block;font-size:12px;color:var(--rose)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-top:1px solid var(--line);padding:6px;text-align:center}td:first-child,th:first-child{text-align:left}
+.row2{display:flex;flex-wrap:wrap;gap:8px}.row2>.b{flex:1 1 40%}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));background:var(--ink);color:#FFF9F7;padding:12px 16px;border-radius:4px;z-index:9}
+</style></head>
+<body><div id="app"></div><div id="toast" hidden></div>
+<script>
+const sb=supabase.createClient('https://pfbdnqieiaaxjxxxjskf.supabase.co','sb_publishable_IWnLPT8fM4puAGyWpMliCw_9DzGiSAP');
+const $=i=>document.getElementById(i),app=$('app');
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TH=['Amour et affection','Attachement et complicité','Confiance et vulnérabilité','Blessures et non-dits','Admiration et reconnaissance','Absence et distance','Attentes et promesses','Orgueil et contradictions','Identité et connaissance de soi','Place et importance dans la vie de l’autre'];
+const CAT={defi:'Défi',coeur_ouvert:'À cœur ouvert',challenge:'Challenge'};
+const CD={defi:'On veut convaincre : un gagnant est désigné.',coeur_ouvert:'On se dit sans gagner ni perdre : aucune note.',challenge:'On construit ensemble la réflexion la plus pertinente.'};
+const CRIT={defi:['Pertinence des arguments','Éloquence et finesse','Capacité à rebondir','Capacité à déstabiliser sans fuir'],challenge:['Profondeur de la réflexion','Cohérence du raisonnement','Questionnement de ses convictions','Pertinence des réponses','Enrichissement de la réflexion de l’autre']};
+const ET={attente:'En attente de joueurs',en_cours:'En cours',suspendue:'Suspendue',dernieres_paroles:'Dernières paroles',terminee:'Terminée'};
+const TY={relance:'relance',renversement:'renversement',sous_entendu:'sous-entendu',question_interdite:'question interdite',passe:'passe',derniere_parole:'dernière parole'};
+const MEC=[['relance','Le droit de relance'],['renversement','Le renversement'],['sous_entendu','Le sous-entendu'],['question_interdite','La question interdite'],['passer','Passer son tour autorisé'],['derniere_parole','La dernière parole']];
+const MECB=[['relance','Relancer','relance'],['renversement','Renverser','renversement'],['sous_entendu','Sous-entendu','sous_entendu'],['question_interdite','Question interdite','question_interdite'],['passer','Passer','passe']];
+let me=null,prof=null,ch=null,G=null,SU=[];
+const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,4500)};
+const err=e=>toast(e&&e.message||'Une erreur est survenue.');
+const go=h=>{location.hash=h};
+const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m||'Copié.')}catch(e){toast('Copie impossible : sélectionnez le texte à la main.')}};
+
+async function loadProf(){const r=await sb.from('profils').select('*').eq('id',me.id).maybeSingle();prof=r.data}
+async function boot(){
+  const {data}=await sb.auth.getSession();me=data.session?data.session.user:null;if(me)await loadProf();
+  sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'){me=null;prof=null}});
+  addEventListener('hashchange',route);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G)rl()});
+  route();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+function route(){
+  if(ch){sb.removeChannel(ch);ch=null}G=null;
+  const [p,a]=location.hash.slice(2).split('/');
+  if(!me&&!['','regles','auth'].includes(p||'')){sessionStorage.setItem('next',location.hash);return go('#/auth')}
+  ({'':home,regles:rules,auth:authV,creer:create,rejoindre:join,parties:list,p:game}[p||'']||home)(a);
+  scrollTo(0,0);
+}
+
+function home(){
+  app.innerHTML=`<div style="text-align:center;padding-top:36px"><div class="seal"></div><h1>Entre les lignes</h1>
+  <p class="it" style="font-size:28px;color:var(--rose);margin:10px 0">À cœur ouvert</p>
+  <p class="it" style="color:var(--mut);font-size:20px">L’art de se dévoiler sans tout dire.</p>
+  <p>Un jeu de conversation où l’on répond aux mots, mais aussi à ce qui se cache derrière.</p></div>
+  ${me?`<p class="hint" style="text-align:center">Bonjour, ${esc(prof&&prof.pseudo)}</p><a class="b" href="#/creer">Commencer à jouer</a><a class="b o" href="#/regles">Découvrir les règles</a><a class="b o" href="#/rejoindre">Rejoindre une partie</a><a class="b o" href="#/parties">Mes parties</a><button class="b t" id="out">Se déconnecter</button>`
+  :`<a class="b" href="#/auth">Commencer à jouer</a><a class="b o" href="#/regles">Découvrir les règles</a><a class="b t" href="#/auth">Rejoindre une partie</a>`}`;
+  if(me)$('out').onclick=async()=>{await sb.auth.signOut();me=null;prof=null;location.hash='#/';route()};
+}
+function rules(){
+  app.innerHTML=`<h2>Les règles</h2><div class="card"><b class="lab">Trois catégories</b>
+  ${Object.keys(CAT).map(k=>`<p><b>${CAT[k]}</b> : ${CD[k]}</p>`).join('')}</div>
+  <div class="card"><b class="lab">Règles communes</b><p>1. Répondre à l’idée centrale, pas de réponse superficielle.<br>2. L’élégance avant la brutalité.<br>3. Pas de fuite systématique : une question mérite une réponse, même « je ne sais pas ».<br>4. Personne n’est obligé de révéler ce qu’il garde privé.<br>5. On peut relancer ou contester une réponse.<br>6. Pas de hors-sujet volontaire.<br>7. La sincérité compte plus que les belles phrases.</p></div>
+  <div class="card"><b class="lab">Mécaniques facultatives</b><p><b>Renversement</b> : retourner la même question à l’autre.<br><b>Question interdite</b> : une question sans pirouette possible.<br><b>Sous-entendu</b> : l’autre dit ce qu’il a compris.<br><b>Relance</b> : contester une réponse en expliquant pourquoi.<br><b>Dernière parole</b> : un dernier mot libre à la fin.</p></div>
+  <a class="b t" href="#/">Retour</a>`;
+}
+function authV(mode){
+  mode=mode==='up'?'up':'in';const up=mode==='up';
+  app.innerHTML=`<h2>${up?'Créer un compte':'Connexion'}</h2><form id="f">
+  ${up?'<label>Pseudo<input id="ps" required minlength="2" maxlength="30" autocomplete="nickname"></label>':''}
+  <label>E-mail<input id="em" type="email" required autocomplete="email"></label>
+  <label>Mot de passe (6 caractères minimum)<input id="pw" type="password" required minlength="6" autocomplete="${up?'new-password':'current-password'}"></label>
+  <button class="b">${up?'Créer mon compte':'Me connecter'}</button></form>
+  <button class="b t" id="sw">${up?'J’ai déjà un compte':'Pas encore de compte ? S’inscrire'}</button><a class="b t" href="#/">Retour</a>`;
+  $('sw').onclick=()=>authV(up?'in':'up');
+  $('f').onsubmit=async e=>{e.preventDefault();const email=$('em').value.trim(),password=$('pw').value;
+    const r=up?await sb.auth.signUp({email,password,options:{data:{pseudo:$('ps').value.trim()}}}):await sb.auth.signInWithPassword({email,password});
+    if(r.error)return err(r.error);
+    if(!r.data.session)return toast('Compte créé. Connectez-vous maintenant.');
+    me=r.data.session.user;await loadProf();const n=sessionStorage.getItem('next')||'#/';sessionStorage.removeItem('next');
+    if(location.hash===n)route();else go(n)};
+}
+
+async function create(){
+  const r=await sb.from('sujets').select('thematique,texte').eq('statut','valide').order('id');SU=r.data||[];
+  app.innerHTML=`<h2>Nouvelle partie</h2><form id="f">
+  <label>Catégorie<select id="ca">${Object.keys(CAT).map(k=>`<option value="${k}">${CAT[k]}</option>`).join('')}</select></label><p class="hint" id="cd"></p>
+  <label>Thématique<select id="th">${TH.map((t,i)=>`<option value="${i+1}">${esc(t)}</option>`).join('')}</select></label>
+  <label>Sujet de départ<select id="su"></select></label>
+  <label>…ou écrivez votre propre phrase<textarea id="sc" rows="2" maxlength="300"></textarea></label>
+  <label>Nombre de manches<input id="ma" type="number" min="1" max="20" value="5"></label>
+  <label>Rythme<select id="mo"><option value="rythme">À son rythme</option><option value="direct">En direct</option></select></label>
+  <label>Arbitrage<select id="ar"><option value="aucun">Sans arbitre</option><option value="humain">Arbitre humain</option><option value="ia">Arbitre IA (manuel)</option><option value="hybride">Humain + IA</option></select></label>
+  <label>Mécaniques facultatives</label>${MEC.map(([k,v])=>`<label class="ck"><input type="checkbox" name="mec" value="${k}">${v}</label>`).join('')}
+  <button class="b">Créer la partie</button></form><a class="b t" href="#/">Retour</a>`;
+  const fill=()=>{$('cd').textContent=CD[$('ca').value];$('su').innerHTML='<option value="">Au hasard</option>'+SU.filter(s=>s.thematique==$('th').value).map(s=>`<option>${esc(s.texte)}</option>`).join('')};
+  $('ca').onchange=fill;$('th').onchange=fill;fill();
+  $('f').onsubmit=async e=>{e.preventDefault();const th=+$('th').value,mec={};
+    document.querySelectorAll('[name=mec]:checked').forEach(c=>mec[c.value]=true);
+    let s=$('sc').value.trim()||$('su').value;
+    if(!s){const l=SU.filter(x=>x.thematique==th);s=l.length?l[Math.floor(Math.random()*l.length)].texte:''}
+    if(!s)return toast('Écrivez un sujet de départ.');
+    const r=await sb.rpc('creer_partie',{p_categorie:$('ca').value,p_thematique:th,p_sujet:s,p_mode:$('mo').value,p_manches:+$('ma').value,p_mecaniques:mec,p_arbitrage:$('ar').value});
+    if(r.error)return err(r.error);go('#/p/'+r.data[0].partie_id)};
+}
+function join(c){
+  app.innerHTML=`<h2>Rejoindre une partie</h2><form id="f"><label>Code de la partie<input id="co" value="${esc(c||'')}" maxlength="6" autocapitalize="characters" required></label>
+  <label>Je participe comme<select id="ro"><option value="joueur">Joueur</option><option value="arbitre">Arbitre</option></select></label><button class="b">Rejoindre</button></form><a class="b t" href="#/">Retour</a>`;
+  $('f').onsubmit=async e=>{e.preventDefault();const r=await sb.rpc('rejoindre_partie',{p_code:$('co').value,p_role:$('ro').value});
+    if(r.error)return err(r.error);go('#/p/'+r.data)};
+}
+async function list(){
+  app.innerHTML='<h2>Mes parties</h2><p>Chargement…</p>';
+  const r=await sb.from('parties').select('id,categorie,thematique,etat,tour_de,cree_le').order('cree_le',{ascending:false});if(r.error)return err(r.error);
+  app.innerHTML=`<h2>Mes parties</h2>${(r.data||[]).map(p=>`<a class="card" href="#/p/${p.id}" style="display:block;color:inherit;text-decoration:none"><b>${CAT[p.categorie]}</b> · ${esc(TH[p.thematique-1])}<br><span class="hint">${ET[p.etat]} · ${new Date(p.cree_le).toLocaleDateString('fr-FR')}${p.tour_de==me.id&&p.etat=='en_cours'?' · <b style="color:var(--red)">À vous</b>':''}</span></a>`).join('')||'<p>Aucune partie pour le moment.</p>'}
+  <a class="b" href="#/creer">Nouvelle partie</a><a class="b o" href="#/rejoindre">Rejoindre une partie</a><a class="b t" href="#/">Accueil</a>`;
+}
+
+async function load(id){
+  const [p,pa,m,ev,vd]=await Promise.all([
+    sb.from('parties').select('*').eq('id',id).maybeSingle(),
+    sb.from('participants').select('user_id,role,ordre,profils(pseudo)').eq('partie_id',id).order('ordre'),
+    sb.from('messages').select('*').eq('partie_id',id).order('id'),
+    sb.from('evaluations').select('*').eq('partie_id',id).order('id'),
+    sb.from('verdicts').select('*').eq('partie_id',id).order('id')]);
+  if(!p.data){G=null;toast('Partie introuvable.');go('#/parties');return false}
+  G={p:p.data,pa:pa.data||[],m:m.data||[],ev:ev.data||[],vd:vd.data||[]};return true;
+}
+const rl=async()=>{if(G&&await load(G.p.id))draw()};
+const nm=u=>{const x=G.pa.find(y=>y.user_id==u);return x&&x.profils?x.profils.pseudo:'?'};
+const tr=()=>`${CAT[G.p.categorie]} — ${TH[G.p.thematique-1]}\nSujet de départ : ${G.p.sujet_depart}\n\n`+G.m.map(x=>`${nm(x.auteur)}${x.type!='reponse'?' ['+TY[x.type]+']':''} : ${x.type=='passe'?'(passe son tour)':x.texte}`).join('\n\n');
+async function game(id){
+  app.innerHTML='<p>Chargement…</p>';if(!await load(id))return;draw();
+  const f=(t,k,v)=>({event:'*',schema:'public',table:t,filter:k+'=eq.'+v});
+  ch=sb.channel('p'+id).on('postgres_changes',f('messages','partie_id',id),rl).on('postgres_changes',f('parties','id',id),rl).on('postgres_changes',f('participants','partie_id',id),rl).subscribe();
+}
+async function send(t){
+  let x=$('tx').value.trim();
+  if(t=='renversement'&&!x){const l=[...G.m].reverse().find(y=>y.auteur!=me.id);x=l?l.texte:''}
+  const r=await sb.rpc('envoyer_message',{p_partie:G.p.id,p_type:t,p_texte:x});if(r.error)return err(r.error);$('tx').value='';rl();
+}
+function dossier(){
+  const p=G.p,ce=p.categorie=='coeur_ouvert',js=G.pa.filter(x=>x.role=='joueur').map(x=>nm(x.user_id)).join(', ');
+  return `DOSSIER D’ARBITRAGE — ENTRE LES LIGNES\n\nTu es arbitre. Tu n’as reçu que la transcription écrite ci-dessous, pas une conversation en direct.\n\nCatégorie : ${CAT[p.categorie]}\nThématique : ${TH[p.thematique-1]}\nJoueurs : ${js}\nPhrase de départ : ${p.sujet_depart}\n\nRÈGLES : répondre à l’idée centrale ; élégance avant brutalité ; pas de fuite systématique ; liberté de ne pas répondre ; la sincérité compte plus que les belles phrases.\n\n`+
+  (ce?`MISSION : cette catégorie n’a ni note ni gagnant. Ne donne AUCUN score. Propose une lecture littéraire et bienveillante des échanges, sans inventer d’intentions ni de sentiments.\n\n`
+  :`BARÈME (chaque critère de 0 à 2 points) :\n${CRIT[p.categorie].map(c=>'- '+c).join('\n')}\n\nMISSION : note chaque joueur sur chaque critère, justifie chaque note avec des éléments de la transcription, désigne un gagnant ou une égalité et explique ton verdict. Ne favorise personne ; ne juge pas la longueur d’une réponse ; ne confonds pas vocabulaire compliqué et intelligence ; ne récompense pas la poésie au détriment de la pertinence ; n’invente aucune intention ; ne pénalise pas celui qui reconnaît ne pas savoir ; ne considère pas une déclaration affective comme une défaite.\n\n`)+`TRANSCRIPTION :\n\n${tr()}`;
+}
+function draw(){
+  const {p,pa,m}=G,keep=$('tx')?$('tx').value:'';
+  const mine=pa.find(x=>x.user_id==me.id),role=mine&&mine.role,js=pa.filter(x=>x.role=='joueur'),arb=pa.find(x=>x.role=='arbitre');
+  const live=['en_cours','dernieres_paroles'].includes(p.etat),myTurn=role=='joueur'&&p.tour_de==me.id&&live,mc=p.mecaniques||{};
+  const done=p.etat=='terminee',ce=p.categorie=='coeur_ouvert',admin=role=='arbitre'||p.createur==me.id,CR=CRIT[p.categorie]||[];
+  const tbl=src=>{const E=G.ev.filter(e=>e.source==src);if(!E.length)return'';const cr=[...new Set(E.map(e=>e.critere))];
+    return `<table><tr><th>${src=='humain'?'Arbitre humain':'Arbitre IA'}</th>${js.map(j=>`<th>${esc(nm(j.user_id))}</th>`).join('')}</tr>${cr.map(c=>`<tr><td>${esc(c)}</td>${js.map(j=>{const e=E.find(z=>z.critere==c&&z.joueur_id==j.user_id);return`<td>${e?e.note:'–'}</td>`}).join('')}</tr>`).join('')}<tr><th>Total</th>${js.map(j=>`<th>${E.filter(e=>e.joueur_id==j.user_id).reduce((s,e)=>s+Number(e.note),0)}</th>`).join('')}</tr></table>`};
+  const vds=[...G.vd].sort((a,b)=>a.source<b.source?-1:1).map(v=>`<div class="card"><b class="lab">${v.source=='humain'?'Verdict de l’arbitre humain · '+esc(nm(v.auteur)):'Verdict de l’arbitre IA (transcription)'}</b>${tbl(v.source)}${v.gagnant?`<p><b>Gagnant : ${esc(nm(v.gagnant))}</b></p>`:''}<p style="white-space:pre-wrap">${esc(v.texte)}</p></div>`).join('');
+  let ev='';
+  if(ce){ev=done?`<div class="card"><b class="lab">Récapitulatif</b><p>${m.length} échanges. À cœur ouvert, il n’y a ni note, ni gagnant, ni classement.</p><button class="b o" id="cp2">Conserver : copier la conversation</button></div>`:''}
+  else{
+    if(role=='arbitre'&&p.etat!='attente'&&!G.vd.some(v=>v.source=='humain'))ev+=`<form class="card" id="af"><b class="lab">Espace arbitre</b><p class="hint">Chaque critère est noté sur 2.</p>${js.map(j=>`<fieldset><legend>${esc(nm(j.user_id))}</legend>${CR.map((c,i)=>`<label>${esc(c)}<select id="n${j.user_id}_${i}"><option>0</option><option>1</option><option>2</option></select></label>`).join('')}</fieldset>`).join('')}<label>Gagnant<select id="gw"><option value="">Aucun / égalité</option>${js.map(j=>`<option value="${j.user_id}">${esc(nm(j.user_id))}</option>`).join('')}</select></label><label>Justification du verdict<textarea id="jt" rows="4" required></textarea></label><button class="b">Rendre le verdict</button></form>`;
+    ev+=vds;
+    if(G.vd.length>1)ev+='<p class="hint">Mode hybride : l’arbitre humain a le dernier mot.</p>';
+  }
+  const ia=done&&['ia','hybride'].includes(p.arbitrage)&&role;
+  if(ia)ev+=`<div class="card"><b class="lab">${ce?'Lecture littéraire (facultative)':'Arbitre IA (mode manuel)'}</b><p class="hint">L’IA ne verra que la transcription copiée, pas la conversation en direct.</p><button class="b" id="dos">Soumettre à l’arbitre IA</button><textarea id="dtx" rows="5" readonly hidden></textarea><label>Réponse de l’IA (collez-la ici)<textarea id="vtx" rows="5"></textarea></label><button class="b o" id="vsv">Enregistrer la réponse de l’IA</button></div>`;
+  const link=location.origin+location.pathname+'#/rejoindre/'+p.code;
+  app.innerHTML=`<a href="#/parties" class="hint">← Mes parties</a>
+  <div class="lab" style="margin-top:10px">${CAT[p.categorie]} · ${esc(TH[p.thematique-1])}</div>
+  <div class="hint">${ET[p.etat]} · Manche ${p.manche_courante}/${p.manches} · ${js.map(j=>esc(nm(j.user_id))).join(' et ')}${arb?' · Arbitre : '+esc(nm(arb.user_id)):''}</div>
+  <div class="card"><b class="lab">Phrase de départ</b><p class="it" style="font-size:24px;margin:6px 0 0;line-height:1.25">« ${esc(p.sujet_depart)} »</p></div>
+  ${p.etat=='attente'?`<div class="card">Code à partager : <b>${p.code}</b><button class="b o" id="sh">Partager le lien</button></div>`:''}
+  ${p.etat=='suspendue'?'<div class="card"><b>Partie suspendue.</b> Les échanges reprendront à la reprise.</div>':''}
+  ${m.map(x=>`<div class="m${x.auteur==me.id?' me':''}"><b>${esc(nm(x.auteur))}${x.type!='reponse'?' · '+TY[x.type]:''}</b>${x.type=='passe'?'<i>passe son tour</i>':esc(x.texte)}</div>`).join('')}
+  ${myTurn?`<p class="turn">${p.etat=='dernieres_paroles'?'À vous : votre dernière parole':'À vous de répondre'}</p><textarea id="tx" rows="4" maxlength="2000" placeholder="Écrivez ici…"></textarea>
+    ${p.etat=='dernieres_paroles'?'<button class="b" data-t="derniere_parole">Envoyer ma dernière parole</button>':`<button class="b" data-t="reponse">Envoyer ma réponse</button><div class="row2">${MECB.filter(x=>mc[x[0]]).map(x=>`<button class="b o" data-t="${x[2]}">${x[1]}</button>`).join('')}</div>`}`
+  :live&&role=='joueur'?`<p class="hint" style="margin-top:16px">En attente de ${esc(nm(p.tour_de))}…</p>`:''}
+  ${ev}
+  <div style="margin-top:24px"><button class="b o" id="cp">Copier la transcription</button>
+  ${admin&&p.etat=='en_cours'?'<button class="b o" id="su">Suspendre la partie</button>':''}${admin&&p.etat=='suspendue'?'<button class="b o" id="su">Reprendre la partie</button>':''}
+  ${admin&&!done&&p.etat!='attente'?'<button class="b o" id="te">Terminer la partie</button>':''}
+  <button class="b t" id="qu">Quitter et supprimer de mes parties</button></div>`;
+  if($('tx'))$('tx').value=keep;
+  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{b.disabled=true;send(b.dataset.t).finally(()=>b.disabled=false)});
+  $('cp').onclick=()=>copy(tr(),'Transcription copiée.');
+  if($('cp2'))$('cp2').onclick=()=>copy(tr(),'Conversation copiée.');
+  if($('sh'))$('sh').onclick=()=>navigator.share?navigator.share({title:'Entre les lignes',text:'Rejoins ma partie, code '+p.code,url:link}).catch(()=>{}):copy(link,'Lien copié.');
+  if($('su'))$('su').onclick=async()=>{const r=await sb.rpc('suspendre_partie',{p_partie:p.id,p_suspendre:p.etat=='en_cours'});r.error?err(r.error):rl()};
+  if($('te'))$('te').onclick=async()=>{if(!confirm('Terminer définitivement la partie ?'))return;const r=await sb.rpc('terminer_partie',{p_partie:p.id});r.error?err(r.error):rl()};
+  $('qu').onclick=async()=>{if(!confirm('Quitter cette partie ? Vous n’y aurez plus accès.'))return;const r=await sb.rpc('quitter_partie',{p_partie:p.id});r.error?err(r.error):go('#/parties')};
+  if($('af'))$('af').onsubmit=async e=>{e.preventDefault();const rows=[];
+    js.forEach(j=>CR.forEach((c,i)=>rows.push({partie_id:p.id,source:'humain',auteur:me.id,joueur_id:j.user_id,critere:c,note:+$('n'+j.user_id+'_'+i).value})));
+    let r=await sb.from('evaluations').insert(rows);if(r.error)return err(r.error);
+    r=await sb.from('verdicts').insert({partie_id:p.id,source:'humain',auteur:me.id,gagnant:$('gw').value||null,texte:$('jt').value.trim()});
+    if(r.error)return err(r.error);toast('Verdict enregistré.');rl()};
+  if($('dos'))$('dos').onclick=()=>{const d=dossier();$('dtx').value=d;$('dtx').hidden=false;copy(d,'Dossier copié. Collez-le dans ChatGPT ou Claude.')};
+  if($('vsv'))$('vsv').onclick=async()=>{const t=$('vtx').value.trim();if(!t)return toast('Collez d’abord la réponse de l’IA.');
+    const r=await sb.from('verdicts').insert({partie_id:p.id,source:'ia',texte:t});r.error?err(r.error):(toast('Réponse de l’IA enregistrée.'),rl())};
+}
+boot();
+</script></body></html>
